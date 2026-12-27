@@ -83,6 +83,14 @@ The same bounded payload schema could be reused in a ROS 2 host or firmware
 with a different CAN driver; neither ROS 2 nor STM32 firmware is implemented
 in this demo.
 
+## Development
+
+C++ formatting follows bite-cpp and qstep-cpp (clang-format 22).
+
+```sh
+clang-format-22 -i *.cpp *.hpp
+```
+
 ## License
 
 [MIT](LICENSE). The dependencies are fetched from pinned release archives
