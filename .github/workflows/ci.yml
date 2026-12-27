@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  vcan-demo:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: cmake -S . -B build -DCMAKE_CXX_COMPILER=g++-15 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror"
+      - run: cmake --build build --parallel
+      - name: Test wire format
+        run: ctest --test-dir build --output-on-failure
+      - name: Create virtual CAN interface
+        id: vcan
+        run: |
+          sudo modprobe vcan
+          sudo ip link add dev vcan0 type vcan
+          sudo ip link set up vcan0
+      - name: Test live virtual CAN exchange
+        run: bash scripts/test-vcan.sh build vcan0
+      - name: Remove virtual CAN interface
+        if: always() && steps.vcan.outcome == 'success'
+        run: sudo ip link del dev vcan0 || true
