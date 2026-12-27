@@ -39,7 +39,9 @@ class CanSocket {
     fd_ = socket(PF_CAN, SOCK_RAW | SOCK_CLOEXEC, CAN_RAW);
     if (fd_ < 0) fail("socket");
     try {
-      const can_filter filter{receive_id, CAN_SFF_MASK | CAN_EFF_FLAG | CAN_RTR_FLAG | CAN_ERR_FLAG};
+      // Ordinary standard-ID data frames only. Error frames use CAN_RAW_ERR_FILTER,
+      // which is disabled by default; CAN_ERR_FLAG is not a normal ID mask bit.
+      const can_filter filter{receive_id, CAN_SFF_MASK | CAN_EFF_FLAG | CAN_RTR_FLAG};
       if (setsockopt(fd_, SOL_CAN_RAW, CAN_RAW_FILTER, &filter, sizeof(filter)) < 0) {
         fail("CAN_RAW_FILTER");
       }
